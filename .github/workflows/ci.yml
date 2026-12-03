@@ -376,7 +376,7 @@ jobs:
           fi
 
       - name: Validate Kubernetes schemas strictly
-        uses: azure/k8s-lint@e4234c50ea835112e72b145bdecd00a94bad42fd # v4
+        uses: azure/k8s-lint@6a0796029c4d61b43d9e229a6e39c9897a9fb558 # v4
         with:
           manifests: |
             rendered-kubernetes.yaml
@@ -385,7 +385,7 @@ jobs:
           kubeconformOpts: -strict
 
       - name: Validate Kubernetes 1.37 compatibility
-        uses: azure/k8s-lint@e4234c50ea835112e72b145bdecd00a94bad42fd # v4
+        uses: azure/k8s-lint@6a0796029c4d61b43d9e229a6e39c9897a9fb558 # v4
         with:
           manifests: |
             rendered-kubernetes.yaml
@@ -408,7 +408,7 @@ jobs:
           version: v1.37.0
 
       - name: Install kind
-        uses: helm/kind-action@1544676c07bb3570fcb70166beaa07c4528fd4aa # v1.15.1
+        uses: helm/kind-action@ea822c7bf1874f08e5a491df991c228edffc3376 # v1.15.2
         with:
           version: v0.33.0
           install_only: true
