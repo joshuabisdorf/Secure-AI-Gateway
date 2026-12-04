@@ -37,7 +37,7 @@ runs `pip check`.
 
 CI creates a new virtual environment on Python 3.13 and performs the same
 sequence from the committed lock. The Docker build consumes the lock on Python
-3.14 before installing the application. Together these paths verify the
+3.15 before installing the application. Together these paths verify the
 supported lower development baseline and the current container runtime rather
 than only reusing a developer environment.
 

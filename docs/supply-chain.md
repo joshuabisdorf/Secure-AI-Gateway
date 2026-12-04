@@ -88,7 +88,7 @@ migration job, and then roll out the new image. Automatic database downgrade is
 not promised.
 
 The current project baseline is Python 3.13 or newer, with the release container
-on Python 3.14. Kubernetes manifests are schema-validated against Kubernetes
+on Python 3.15. Kubernetes manifests are schema-validated against Kubernetes
 1.37 in CI. The optional AWS Terraform architecture remains a reference
 deployment and is not required to verify a release.
 
