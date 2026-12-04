@@ -1,7 +1,7 @@
 # Secure AI Gateway release dependency lock
 #
 # Exact runtime dependency set verified on Python 3.13 and consumed by the
-# container build on Python 3.14. Refresh intentionally; see
+# container build on Python 3.15. Refresh intentionally; see
 # docs/dependency-policy.md. The direct spaCy model artifact is hash pinned.
 
 annotated-doc==0.0.5
