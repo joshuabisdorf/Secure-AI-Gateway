@@ -323,8 +323,15 @@ for _ in $(seq 1 180); do
   REPLACEMENT_POD=""
   for pod in "${RESCHEDULED_PODS[@]}"; do
     if [ "$pod" != "${GATEWAY_PODS[0]}" ] && [ "$pod" != "$DELETED_POD" ]; then
-      REPLACEMENT_POD="$pod"
-      break
+      POD_READY="$(
+        kubectl -n "$NAMESPACE" get pod "$pod" \
+          -o jsonpath='{.status.conditions[?(@.type=="Ready")].status}' \
+          2>/dev/null || true
+      )"
+      if [ "$POD_READY" = "True" ]; then
+        REPLACEMENT_POD="$pod"
+        break
+      fi
     fi
   done
   if [ "${#RESCHEDULED_PODS[@]}" -ge 2 ] && [ -n "$REPLACEMENT_POD" ]; then
