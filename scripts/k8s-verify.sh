@@ -311,15 +311,27 @@ if [ "$SURVIVOR_STATUS" != "200" ]; then
   echo "ERROR surviving_replica_status=$SURVIVOR_STATUS expected=200" >&2
   exit 1
 fi
-kubectl -n "$NAMESPACE" rollout status deployment/sag-gateway \
-  --timeout=180s >/dev/null
-
-mapfile -t RESCHEDULED_PODS < <(
-  kubectl -n "$NAMESPACE" get pods \
-    -l app.kubernetes.io/component=gateway \
-    --field-selector=status.phase=Running \
-    -o jsonpath='{range .items[*]}{.metadata.name}{"\n"}{end}'
-)
+REPLACEMENT_POD=""
+RESCHEDULED_PODS=()
+for _ in $(seq 1 180); do
+  mapfile -t RESCHEDULED_PODS < <(
+    kubectl -n "$NAMESPACE" get pods \
+      -l app.kubernetes.io/component=gateway \
+      --field-selector=status.phase=Running \
+      -o jsonpath='{range .items[*]}{.metadata.name}{"\n"}{end}'
+  )
+  REPLACEMENT_POD=""
+  for pod in "${RESCHEDULED_PODS[@]}"; do
+    if [ "$pod" != "${GATEWAY_PODS[0]}" ] && [ "$pod" != "$DELETED_POD" ]; then
+      REPLACEMENT_POD="$pod"
+      break
+    fi
+  done
+  if [ "${#RESCHEDULED_PODS[@]}" -ge 2 ] && [ -n "$REPLACEMENT_POD" ]; then
+    break
+  fi
+  sleep 1
+done
 if [ "${#RESCHEDULED_PODS[@]}" -lt 2 ]; then
   echo \
     "ERROR" \
@@ -327,13 +339,6 @@ if [ "${#RESCHEDULED_PODS[@]}" -lt 2 ]; then
     "expected=2" \ >&2
   exit 1
 fi
-REPLACEMENT_POD=""
-for pod in "${RESCHEDULED_PODS[@]}"; do
-  if [ "$pod" != "${GATEWAY_PODS[0]}" ] && [ "$pod" != "$DELETED_POD" ]; then
-    REPLACEMENT_POD="$pod"
-    break
-  fi
-done
 if [ -z "$REPLACEMENT_POD" ]; then
   echo "ERROR replacement_gateway_pod=missing" >&2
   exit 1
